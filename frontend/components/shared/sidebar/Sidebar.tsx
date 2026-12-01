@@ -315,9 +315,6 @@ export function Sidebar(_props: SidebarProps) {
                   <h1 className="whitespace-nowrap text-[21px] font-semibold leading-none tracking-tight text-white">
                     RevoTask
                   </h1>
-                  <p className="mt-1 truncate text-[8px] text-white/80">
-                    A little order. A lot of possibility.
-                  </p>
                 </div>
               </>
             )}

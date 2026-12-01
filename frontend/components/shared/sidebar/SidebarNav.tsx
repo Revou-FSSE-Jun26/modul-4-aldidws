@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  House,
+  LayoutGrid,
   ListChecks,
   UserRound,
   FileText,
@@ -17,9 +17,9 @@ import { isActive } from "./utils";
 
 const NAV_LINKS: NavLinkDef[] = [
   {
-    label: "Dashboard",
-    href: "/",
-    icon: <House size={18} strokeWidth={1.5} aria-hidden="true" />,
+    label: "Boards",
+    href: "/boards",
+    icon: <LayoutGrid size={18} strokeWidth={1.5} aria-hidden="true" />,
   },
   {
     label: "My Tasks",

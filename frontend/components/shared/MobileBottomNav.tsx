@@ -276,9 +276,6 @@ export function MobileBottomNav() {
                 <p className="text-base font-semibold tracking-tight text-white">
                   RevoTask
                 </p>
-                <p className="text-[11px] text-white/75">
-                  A little order. A lot of possibility.
-                </p>
               </div>
 
               <button
