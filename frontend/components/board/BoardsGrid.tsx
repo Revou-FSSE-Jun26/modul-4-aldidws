@@ -15,10 +15,11 @@ import {
   LayoutList,
   Plus,
   Star,
+  Trash2,
 } from "lucide-react";
 
 import { useRequireAuth } from "@/hooks/useRequireAuth";
-import { listBoards, setFavorite } from "@/lib/services/boardsService";
+import { listBoards, setFavorite, deleteBoard } from "@/lib/services/boardsService";
 import { ApiError } from "@/lib/errors";
 import { loginPath } from "@/lib/loginPath";
 import type { Board } from "@/lib/types/api";
@@ -57,6 +58,12 @@ export function BoardsGrid() {
 
   const [favoriteLoading, setFavoriteLoading] =
     useState<string[]>([]);
+
+  const [deleteConfirm, setDeleteConfirm] =
+    useState<Board | null>(null);
+
+  const [deleteLoading, setDeleteLoading] =
+    useState(false);
 
   useEffect(() => {
     if (isAuthLoading || !token) return;
@@ -247,6 +254,37 @@ export function BoardsGrid() {
       setFavoriteLoading((current) =>
         current.filter((id) => id !== board.id),
       );
+    }
+  }
+
+  async function handleDeleteConfirm() {
+    if (!token || !deleteConfirm) return;
+
+    setDeleteLoading(true);
+    try {
+      await deleteBoard(token, deleteConfirm.id);
+      setState((current) => {
+        if (current.status !== "success") return current;
+        return {
+          ...current,
+          boards: current.boards.filter(
+            (b) => b.id !== deleteConfirm.id,
+          ),
+        };
+      });
+      setDeleteConfirm(null);
+    } catch (err: unknown) {
+      if (err instanceof ApiError && err.isUnauthorized) {
+        router.replace(loginPath(pathname));
+        return;
+      }
+      window.alert(
+        err instanceof Error
+          ? err.message
+          : "Could not delete board. Please try again.",
+      );
+    } finally {
+      setDeleteLoading(false);
     }
   }
 
@@ -566,6 +604,15 @@ export function BoardsGrid() {
                                   onClick={() => handleFavorite(board)}
                                 />
 
+                                <button
+                                  type="button"
+                                  onClick={() => setDeleteConfirm(board)}
+                                  aria-label={`Delete ${board.name}`}
+                                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#73806E] transition hover:bg-red-50 hover:text-red-500 sm:h-7 sm:w-7"
+                                >
+                                  <Trash2 size={13} strokeWidth={1.7} />
+                                </button>
+
                                 <Link
                                   href={`/boards/${board.id}`}
                                   aria-label={`Open ${board.name}`}
@@ -651,6 +698,15 @@ export function BoardsGrid() {
                               loading={favoriteLoading.includes(board.id)}
                               onClick={() => handleFavorite(board)}
                             />
+
+                            <button
+                              type="button"
+                              onClick={() => setDeleteConfirm(board)}
+                              aria-label={`Delete ${board.name}`}
+                              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#73806E] transition hover:bg-red-50 hover:text-red-500 sm:h-7 sm:w-7"
+                            >
+                              <Trash2 size={13} strokeWidth={1.7} />
+                            </button>
 
                             <Link
                               href={`/boards/${board.id}`}
@@ -775,6 +831,56 @@ export function BoardsGrid() {
         </div>
         <div className="mt-5 border-t border-[#E8E7DF]" />
       </div>
+
+      {/* Delete confirmation dialog */}
+      {deleteConfirm && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-dialog-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        >
+          <div
+            className="absolute inset-0 bg-black/30"
+            onClick={() => !deleteLoading && setDeleteConfirm(null)}
+          />
+          <div className="relative w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
+            <h2
+              id="delete-dialog-title"
+              className="text-[15px] font-semibold text-[#24483D]"
+            >
+              Delete board?
+            </h2>
+
+            <p className="mt-2 text-[13px] text-[#697568]">
+              <span className="font-medium text-[#24483D]">
+                &ldquo;{deleteConfirm.name}&rdquo;
+              </span>{" "}
+              and all its columns and cards will be permanently deleted. This cannot be undone.
+            </p>
+
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteConfirm(null)}
+                disabled={deleteLoading}
+                className="rounded-lg border border-[#E6E5DC] px-4 py-2 text-[13px] font-medium text-[#697568] transition hover:bg-[#F3F3EC] disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDeleteConfirm}
+                disabled={deleteLoading}
+                className="rounded-lg bg-red-600 px-4 py-2 text-[13px] font-medium text-white transition hover:bg-red-700 disabled:opacity-60"
+              >
+                {deleteLoading ? "Deleting…" : "Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
