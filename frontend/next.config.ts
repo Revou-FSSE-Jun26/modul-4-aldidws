@@ -14,6 +14,9 @@ if (process.env.VERCEL === "1") {
   }
 }
 
+const FLASK_ORIGIN =
+  process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:5000";
+
 const nextConfig: NextConfig = {
   /* config options here */
   // cacheComponents and partialPrefetching are experimental Next.js 16 flags
@@ -26,6 +29,22 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+
+  // Proxy /api/* to Flask in development so browser requests stay same-origin
+  // (localhost:3000). This allows HttpOnly cookies with SameSite=Lax to be
+  // sent on cross-origin POST requests (e.g. /api/auth/refresh) without
+  // requiring SameSite=None;Secure, which breaks on plain HTTP.
+  // In production (Vercel), NEXT_PUBLIC_API_BASE_URL points directly to the
+  // Railway backend and SameSite=None;Secure is used instead.
+  async rewrites() {
+    if (process.env.VERCEL === "1") return [];
+    return [
+      {
+        source: "/api/:path*",
+        destination: `${FLASK_ORIGIN}/api/:path*`,
+      },
+    ];
   },
 };
 
