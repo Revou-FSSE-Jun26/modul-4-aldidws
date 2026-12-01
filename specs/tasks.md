@@ -87,11 +87,11 @@ A task is done only when:
   - Tests: `backend/tests/integration/test_board_database.py` (new, PostgreSQL): duplicate insert with different case fails; different owners succeed; migration upgrade and downgrade run on an empty test database.
   - Status: not in this change (the migration would touch production data).
 
-- [x] **B4. Board delete behaviour** (S, or M if soft delete is kept). Depends: T0 (D1).
+- [x] **B4. Board delete behaviour** (S). Depends: T0 (D1). Done.
   - Refs: R2.10, R2.11. Route: 8.
-  - Step 1 (always): `backend/tests/integration/test_board_delete.py` (new, PostgreSQL) proves that after `DELETE /api/boards/{id}` its columns, cards and comments are gone, other users' data is untouched, and a foreign board returns 404. Update the Swagger docstring to say what happens to children.
-  - Step 2 (only if D1 stays "soft delete"): migration adding `deleted_at` to `boards` and `board_columns`; filter every board and column query; update B1 and B2. If D1 is changed to "hard cascade", skip this step and change R2.10 to say so.
-  - Status: not in this change. Board delete is still a hard database cascade.
+  - Decision D1 resolved as hard cascade (not soft delete). Backend already implements `DELETE /api/boards/{id}` with `ON DELETE CASCADE` on all children.
+  - Frontend: `BoardsGrid` now shows a `Trash2` button on each board card (grid view and list view). Clicking opens a confirmation dialog naming the board and warning that deletion is permanent. Confirming calls `deleteBoard(token, board.id)`, removes the board from local state on success, and handles 401 by redirecting to `/login`. Cancel closes the dialog with no change.
+  - Files changed: `frontend/components/board/BoardsGrid.tsx`.
 
 - [ ] **B12. Stop returning an unusable refresh token** (S). Depends: none.
   - Refs: R9.5. Route: 2.

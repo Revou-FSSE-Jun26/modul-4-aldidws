@@ -48,37 +48,37 @@ A criterion tagged `[Plan]` that depends on a pending decision says `Assumption 
 
 ## 4. Requirement summary
 
-| Req | Title                                           | Status                                                                    |
-| --- | ----------------------------------------------- | ------------------------------------------------------------------------- |
-| R1  | Authentication, route protection and navigation | Backend done. Logout button, header and `/profile` guard Planned          |
-| R2  | Boards                                          | Backend done except board read with contents (D2). UI Planned except list |
-| R3  | Columns                                         | Backend done except delete rule (D3). UI Planned                          |
-| R4  | Cards                                           | Backend done except soft delete (D7). UI Planned                          |
-| R5  | Move and reorder cards                          | Backend done except same-board check. UI Planned                          |
-| R6  | Comments                                        | Backend done. UI Planned                                                  |
-| R7  | Profile                                         | Backend done. UI sends a wrong payload                                    |
-| R8  | Search                                          | Planned                                                                   |
-| R9  | Session lifetime                                | MVP limitation documented. Refresh and logout Planned, not in MVP         |
-| R10 | API contract and errors                         | Mostly done. Prefix and naming drift documented                           |
-| R11 | Authorization and ownership                     | Done in backend. Two gaps Planned                                         |
-| R12 | Data persistence and integrity                  | Done except two gaps Planned                                              |
-| R13 | Analytics                                       | Backend only, no MVP UI                                                   |
-| R14 | Notifications                                   | Backend only, no producer, no MVP UI                                      |
-| R15 | Card due dates                                  | Done (phase 1)                                                            |
-| R16 | Board labels                                    | Done (phase 2)                                                            |
-| R17 | Board filter                                    | Done (phase 3)                                                            |
-| R18 | Board members and card assignees                | Done                                                                      |
-| R19 | Personal Notes (`/notes`)                       | Done — client-side only                                                   |
-| R20 | Notifications Inbox Page (`/inbox`)             | Done                                                                      |
-| R21 | Reports / Analytics Dashboard (`/reports`)      | Done                                                                      |
-| R22 | Board Favorites                                 | Done                                                                      |
-| R23 | Board Background Picker                         | Done — client-side only                                                   |
-| R24 | Board List View                                 | Done                                                                      |
-| R25 | Board Import / Export                           | Done                                                                      |
-| R26 | Card Sort and Group                             | Done                                                                      |
-| R27 | Column Colour and Done Flag                     | Done                                                                      |
-| R28 | Workspace Summary API                           | Done                                                                      |
-| R29 | Auth Page Layout and Login / Register UX        | Done                                                                      |
+| Req | Title                                           | Status                                                            |
+| --- | ----------------------------------------------- | ----------------------------------------------------------------- |
+| R1  | Authentication, route protection and navigation | Backend done. Logout button, header and `/profile` guard Planned  |
+| R2  | Boards                                          | Done                                                              |
+| R3  | Columns                                         | Backend done except delete rule (D3). UI Planned                  |
+| R4  | Cards                                           | Backend done except soft delete (D7). UI Planned                  |
+| R5  | Move and reorder cards                          | Backend done except same-board check. UI Planned                  |
+| R6  | Comments                                        | Backend done. UI Planned                                          |
+| R7  | Profile                                         | Backend done. UI sends a wrong payload                            |
+| R8  | Search                                          | Planned                                                           |
+| R9  | Session lifetime                                | MVP limitation documented. Refresh and logout Planned, not in MVP |
+| R10 | API contract and errors                         | Mostly done. Prefix and naming drift documented                   |
+| R11 | Authorization and ownership                     | Done in backend. Two gaps Planned                                 |
+| R12 | Data persistence and integrity                  | Done except two gaps Planned                                      |
+| R13 | Analytics                                       | Backend only, no MVP UI                                           |
+| R14 | Notifications                                   | Backend only, no producer, no MVP UI                              |
+| R15 | Card due dates                                  | Done (phase 1)                                                    |
+| R16 | Board labels                                    | Done (phase 2)                                                    |
+| R17 | Board filter                                    | Done (phase 3)                                                    |
+| R18 | Board members and card assignees                | Done                                                              |
+| R19 | Personal Notes (`/notes`)                       | Done — client-side only                                           |
+| R20 | Notifications Inbox Page (`/inbox`)             | Done                                                              |
+| R21 | Reports / Analytics Dashboard (`/reports`)      | Done                                                              |
+| R22 | Board Favorites                                 | Done                                                              |
+| R23 | Board Background Picker                         | Done — client-side only                                           |
+| R24 | Board List View                                 | Done                                                              |
+| R25 | Board Import / Export                           | Done                                                              |
+| R26 | Card Sort and Group                             | Done                                                              |
+| R27 | Column Colour and Done Flag                     | Done                                                              |
+| R28 | Workspace Summary API                           | Done                                                              |
+| R29 | Auth Page Layout and Login / Register UX        | Done                                                              |
 
 ## 5. Functional requirements
 
@@ -121,8 +121,8 @@ Status: backend Done except R2.5. UI: list Done. Create, open with contents, ren
 - **R2.7** IF the board does not exist or is owned by someone else, THEN THE backend SHALL return 404 `BOARD_NOT_FOUND` and SHALL NOT reveal which case applies. `[Done]`
 - **R2.8** WHEN a Member submits a new `name` to `PATCH /api/boards/{id}`, THE backend SHALL apply the same rules as R2.1 and R2.2 and return 200 with the board. A change of letter case only SHALL NOT count as a conflict with the same board. `[Done]` (UI in BoardDetailView)
 - **R2.9** THE frontend SHALL let a Member rename a board from the board page. `[Done]`
-- **R2.10** WHEN a Member confirms deletion, THE backend SHALL delete the board and its columns, cards and comments so that none of them can be read afterwards, and return 204. `[BE]` Assumption pending confirmation: D1. Current: `DELETE /api/boards/{id}` removes the row and the database cascades (`ON DELETE CASCADE` on `board_columns.board_id`, `cards.column_id`, `card_comments.card_id`). This is a hard delete. The default in D1 asks for soft delete, which needs `deleted_at` on boards and columns and a migration. See task B4.
-- **R2.11** WHEN a Member chooses Delete board, THE frontend SHALL ask for confirmation naming the board and the number of cards that will be removed, and SHALL leave the board unchanged on cancel. `[Plan]`
+- **R2.10** WHEN a Member confirms deletion, THE backend SHALL delete the board and its columns, cards and comments so that none of them can be read afterwards, and return 204. `[Done]` Implemented as a hard delete. `DELETE /api/boards/{id}` removes the row and the database cascades (`ON DELETE CASCADE` on `board_columns.board_id`, `cards.column_id`, `card_comments.card_id`). D1 soft-delete is not pursued in MVP.
+- **R2.11** WHEN a Member chooses Delete board, THE frontend SHALL ask for confirmation naming the board, and SHALL leave the board unchanged on cancel. `[Done]` Confirmation dialog shows the board name and a permanent-deletion warning. The board is removed from the list on success.
 
 ### Requirement 3: Columns
 

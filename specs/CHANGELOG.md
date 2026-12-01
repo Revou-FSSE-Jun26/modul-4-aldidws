@@ -15,6 +15,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Kanban UI built on the backend (board read, card list and search, notifications producer, card soft delete, column delete 409) and the frontend (create board, columns, cards, drag and drop, card dialog with comments, search, bell, My Tasks, Profile, header). Decisions D6, D8 and D13 changed (Refinements 2 to 6). Not committed yet.
 - Due dates, board labels and board filter added (Refinements 7–10, 2026-11-24 to 2026-11-25). Three backend migrations, 25 new acceptance criteria, 325 backend tests, 339 frontend tests, 26 Playwright tests. Not committed yet.
 - Stage 2 — Kanban features and UI design system (Refinement 11, 2026-11-25): 3 backend migrations; workspace summary and column reorder validation endpoints; board favorites, list view, import/export, sort/group; column colour and is_done flag; board members and card assignees; 4-phase design system (tokens, Inter, sidebar shell, background picker); auth route group with `AuthBackground`; login/register improvements; `/notes`, `/inbox`, `/reports` placeholder pages; sidebar nav extended. Not committed yet.
+- Delete board UI implemented (2026-12-01): `Trash2` button added to each board card in grid and list view in `BoardsGrid.tsx`. Confirmation dialog names the board and warns deletion is permanent. R2.10 and R2.11 updated to `[Done]`. Task B4 marked done. D1 resolved as hard cascade.
 
 ---
 
