@@ -10,6 +10,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { loginPath } from "@/lib/loginPath";
 import {
   listNotifications,
@@ -27,7 +28,7 @@ const PREVIEW_NOTIFICATIONS: ApiNotification[] = [
     id: "preview-1",
     user_id: "preview-user",
     title: "New card added to In Progress",
-    body: "Budi moved \"API integration review\" to In Progress on test board.",
+    body: 'Budi moved "API integration review" to In Progress on test board.',
     is_read: false,
     created_at: new Date(Date.now() - 8 * 60_000).toISOString(),
     updated_at: new Date(Date.now() - 8 * 60_000).toISOString(),
@@ -36,7 +37,7 @@ const PREVIEW_NOTIFICATIONS: ApiNotification[] = [
     id: "preview-2",
     user_id: "preview-user",
     title: "Mentioned in a comment",
-    body: "@budi mentioned you on \"Design notes & layout polish\": ready for a quick look.",
+    body: '@budi mentioned you on "Design notes & layout polish": ready for a quick look.',
     is_read: false,
     created_at: new Date(Date.now() - 42 * 60_000).toISOString(),
     updated_at: new Date(Date.now() - 42 * 60_000).toISOString(),
@@ -45,7 +46,7 @@ const PREVIEW_NOTIFICATIONS: ApiNotification[] = [
     id: "preview-3",
     user_id: "preview-user",
     title: "Card marked complete",
-    body: "\"Setup authentication flow\" was moved to Done.",
+    body: '"Setup authentication flow" was moved to Done.',
     is_read: true,
     created_at: new Date(Date.now() - 3 * 3600_000).toISOString(),
     updated_at: new Date(Date.now() - 3 * 3600_000).toISOString(),
@@ -82,9 +83,9 @@ function InboxList({
   const pathname = usePathname();
   const [items, setItems] = useState<ApiNotification[]>([]);
   const [unread, setUnread] = useState(0);
-  const [status, setStatus] = useState<
-    "idle" | "loading" | "ready" | "error"
-  >("loading");
+  const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">(
+    "loading",
+  );
   const [isPreviewMode, setIsPreviewMode] = useState(false);
   const [now, setNow] = useState(() => new Date());
 
@@ -149,7 +150,9 @@ function InboxList({
         }
         setStatus("error");
         showError(
-          err instanceof ApiError ? err.message : "Could not load notifications.",
+          err instanceof ApiError
+            ? err.message
+            : "Could not load notifications.",
         );
       });
   }
@@ -203,8 +206,7 @@ function InboxList({
     }
   }
 
-  const visible =
-    filter === "unread" ? items.filter((n) => !n.is_read) : items;
+  const visible = filter === "unread" ? items.filter((n) => !n.is_read) : items;
 
   if (status === "loading") {
     return (
@@ -345,8 +347,8 @@ function InboxList({
               : "No notifications yet."}
           </p>
           <p className="max-w-sm text-xs leading-relaxed text-[#6E7A73]">
-            Activity from your boards — new cards, comments, and mentions —
-            will appear here.
+            Activity from your boards — new cards, comments, and mentions — will
+            appear here.
           </p>
 
           {filter === "all" && !isPreviewMode && (
@@ -441,30 +443,33 @@ export default function InboxPage() {
   const [filter, setFilter] = useState<Filter>("all");
 
   return (
-    <div className="flex min-h-full w-full flex-1 flex-col px-4 py-5 sm:px-6 lg:px-8">
-      {isAuthLoading || !token ? (
-        <div
-          className="flex flex-col items-center gap-3 rounded-2xl border border-[#E6E8E3] bg-white p-10"
-          aria-busy="true"
-          aria-label="Loading inbox"
-        >
-          <Loader2
-            size={20}
-            strokeWidth={1.5}
-            aria-hidden="true"
-            className="animate-spin text-[#6E7A73]"
-          />
-          <p className="text-sm text-[#6E7A73]">Loading…</p>
-        </div>
-      ) : (
-        <Suspense fallback={null}>
-          <InboxList
-            token={token}
-            filter={filter}
-            onFilterChange={setFilter}
-          />
-        </Suspense>
-      )}
-    </div>
+    <>
+      <PageHeader parent={{ label: "Boards", href: "/" }} title="Inbox" />
+      <div className="flex min-h-full w-full flex-1 flex-col px-4 py-5 sm:px-6 lg:px-8">
+        {isAuthLoading || !token ? (
+          <div
+            className="flex flex-col items-center gap-3 rounded-2xl border border-[#E6E8E3] bg-white p-10"
+            aria-busy="true"
+            aria-label="Loading inbox"
+          >
+            <Loader2
+              size={20}
+              strokeWidth={1.5}
+              aria-hidden="true"
+              className="animate-spin text-[#6E7A73]"
+            />
+            <p className="text-sm text-[#6E7A73]">Loading…</p>
+          </div>
+        ) : (
+          <Suspense fallback={null}>
+            <InboxList
+              token={token}
+              filter={filter}
+              onFilterChange={setFilter}
+            />
+          </Suspense>
+        )}
+      </div>
+    </>
   );
 }

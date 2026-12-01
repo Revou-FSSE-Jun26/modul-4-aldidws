@@ -27,10 +27,10 @@ describe("LoginPage return path", () => {
     mockUseAuth.mockReturnValue({ login: jest.fn().mockResolvedValue(undefined) });
   });
 
-  it("goes to / when there is no next param", async () => {
+  it("goes to /boards when there is no next param", async () => {
     render(<LoginPage />);
     await submit();
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/"));
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/boards"));
   });
 
   it("returns to the requested same-origin path", async () => {
@@ -40,13 +40,13 @@ describe("LoginPage return path", () => {
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/boards/x"));
   });
 
-  it.each(["//evil.com", "https://evil.com", "%2F%2Fevil.com", "javascript:alert(1)"])(
+    it.each(["//evil.com", "https://evil.com", "%2F%2Fevil.com", "javascript:alert(1)"])(
     "rejects an unsafe next value %s",
     async (value) => {
       mockSearch = `next=${value}`;
       render(<LoginPage />);
       await submit();
-      await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/"));
+      await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/boards"));
     },
   );
 

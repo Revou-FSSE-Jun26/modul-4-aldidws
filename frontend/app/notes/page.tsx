@@ -9,6 +9,7 @@ import {
   type FormEvent,
 } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { PageHeader } from "@/components/shared/PageHeader";
 import {
   StickyNote,
   Plus,
@@ -411,7 +412,10 @@ function NotesContent({
 
   useEffect(() => {
     if (creating || editing) {
-      editorRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      editorRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
     }
   }, [creating, editing]);
 
@@ -468,8 +472,7 @@ function NotesContent({
     if (q) {
       list = list.filter(
         (n) =>
-          n.title.toLowerCase().includes(q) ||
-          n.body.toLowerCase().includes(q),
+          n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q),
       );
     }
     return [...list].sort((a, b) => {
@@ -649,30 +652,31 @@ export default function NotesPage() {
   const activeUser = currentUser;
   const userId = activeUser?.id ?? "";
   const workspaceLabel =
-    activeUser?.name?.trim() ||
-    activeUser?.email?.split("@")[0] ||
-    "Personal";
+    activeUser?.name?.trim() || activeUser?.email?.split("@")[0] || "Personal";
 
   return (
-    <div className="flex min-h-full w-full flex-1 flex-col px-4 py-5 sm:px-6 lg:px-8">
-      {isAuthLoading || !token || !userId ? (
-        <div
-          className="flex flex-col gap-5"
-          aria-busy="true"
-          aria-label="Loading notes"
-        >
-          <div className="h-32 animate-pulse rounded-2xl bg-[#DCE5CC]/70" />
-          <div className="h-10 animate-pulse rounded-xl border border-[#E6E8E3] bg-white" />
-          <div className="h-44 animate-pulse rounded-2xl border border-[#E6E8E3] bg-white" />
-        </div>
-      ) : (
-        <Suspense fallback={null}>
-          <NotesContent
-            userId={userId}
-            workspaceLabel={`${workspaceLabel}'s workspace`}
-          />
-        </Suspense>
-      )}
-    </div>
+    <>
+      <PageHeader parent={{ label: "Boards", href: "/" }} title="Notes" />
+      <div className="flex min-h-full w-full flex-1 flex-col px-4 py-5 sm:px-6 lg:px-8">
+        {isAuthLoading || !token || !userId ? (
+          <div
+            className="flex flex-col gap-5"
+            aria-busy="true"
+            aria-label="Loading notes"
+          >
+            <div className="h-32 animate-pulse rounded-2xl bg-[#DCE5CC]/70" />
+            <div className="h-10 animate-pulse rounded-xl border border-[#E6E8E3] bg-white" />
+            <div className="h-44 animate-pulse rounded-2xl border border-[#E6E8E3] bg-white" />
+          </div>
+        ) : (
+          <Suspense fallback={null}>
+            <NotesContent
+              userId={userId}
+              workspaceLabel={`${workspaceLabel}'s workspace`}
+            />
+          </Suspense>
+        )}
+      </div>
+    </>
   );
 }

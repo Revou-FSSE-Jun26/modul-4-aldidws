@@ -19,11 +19,11 @@ describe("safeNextPath", () => {
     "/ok\nHeader: x",
     "",
   ])("rejects %j", (input) => {
-    expect(safeNextPath(input)).toBe("/");
+    expect(safeNextPath(input)).toBe("/boards");
   });
 
-  it("falls back to / for null and undefined", () => {
-    expect(safeNextPath(null)).toBe("/");
-    expect(safeNextPath(undefined)).toBe("/");
+  it("falls back to /boards for null and undefined", () => {
+    expect(safeNextPath(null)).toBe("/boards");
+    expect(safeNextPath(undefined)).toBe("/boards");
   });
 });

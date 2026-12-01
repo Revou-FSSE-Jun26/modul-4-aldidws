@@ -2,6 +2,7 @@
 
 import { type FormEvent, useEffect, useId, useState } from "react";
 import { FolderKanban, Globe, Lock, Sprout } from "lucide-react";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { useAuth } from "@/context/AuthContext";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { updateProfile as updateProfileRequest } from "@/lib/services/usersService";
@@ -85,7 +86,10 @@ function ProfileForm({ user, token }: { user: User; token: string }) {
         timezone,
       });
       updateProfile({ name: updated.name, timezone: updated.timezone });
-      setSaved({ name: (updated.name ?? "").trim(), timezone: updated.timezone });
+      setSaved({
+        name: (updated.name ?? "").trim(),
+        timezone: updated.timezone,
+      });
       setName(updated.name ?? "");
       setTimezone(updated.timezone);
       setStatus("Profile saved successfully.");
@@ -96,9 +100,12 @@ function ProfileForm({ user, token }: { user: User; token: string }) {
           name: err.details.name?.[0],
           timezone: err.details.timezone?.[0],
         });
-        if (!err.details.name && !err.details.timezone) setSubmitError(err.message);
+        if (!err.details.name && !err.details.timezone)
+          setSubmitError(err.message);
       } else {
-        setSubmitError(err instanceof Error ? err.message : "Failed to save profile.");
+        setSubmitError(
+          err instanceof Error ? err.message : "Failed to save profile.",
+        );
       }
     } finally {
       setIsSubmitting(false);
@@ -240,12 +247,16 @@ function ProfileForm({ user, token }: { user: User; token: string }) {
                   fieldErrors.name ? "border-destructive" : "border-[#DCDFD8]"
                 }`}
               />
-              <p id={`${baseId}-name-count`} className="text-[11px] text-[#7C8680]">
+              <p
+                id={`${baseId}-name-count`}
+                className="text-[11px] text-[#7C8680]"
+              >
                 {name.length} / {MAX_NAME_LENGTH} characters
               </p>
               {name.length >= NAME_WARN_THRESHOLD && (
                 <p role="status" className="sr-only">
-                  {Math.max(MAX_NAME_LENGTH - name.length, 0)} characters remaining
+                  {Math.max(MAX_NAME_LENGTH - name.length, 0)} characters
+                  remaining
                 </p>
               )}
               {fieldErrors.name && (
@@ -308,7 +319,9 @@ function ProfileForm({ user, token }: { user: User; token: string }) {
                   fieldErrors.timezone ? `${baseId}-timezone-error` : undefined
                 }
                 className={`${inputClasses} ${
-                  fieldErrors.timezone ? "border-destructive" : "border-[#DCDFD8]"
+                  fieldErrors.timezone
+                    ? "border-destructive"
+                    : "border-[#DCDFD8]"
                 }`}
               >
                 {timezoneOptions(user.timezone).map((tz) => (
@@ -421,19 +434,22 @@ export default function ProfilePage() {
   const { currentUser } = useAuth();
 
   return (
-    <div className="flex min-h-full w-full flex-1 flex-col px-4 py-5 sm:px-6 lg:px-8">
-      {isAuthLoading || !token || !currentUser ? (
-        <div
-          className="flex flex-col gap-6"
-          aria-busy="true"
-          aria-label="Loading profile"
-        >
-          <div className="h-32 animate-pulse rounded-2xl bg-[#DCE5CC]/70" />
-          <div className="h-64 animate-pulse rounded-2xl border border-[#E6E8E3] bg-white" />
-        </div>
-      ) : (
-        <ProfileForm user={currentUser} token={token} />
-      )}
-    </div>
+    <>
+      <PageHeader parent={{ label: "Boards", href: "/" }} title="Profile" />
+      <div className="flex min-h-full w-full flex-1 flex-col px-4 py-5 sm:px-6 lg:px-8">
+        {isAuthLoading || !token || !currentUser ? (
+          <div
+            className="flex flex-col gap-6"
+            aria-busy="true"
+            aria-label="Loading profile"
+          >
+            <div className="h-32 animate-pulse rounded-2xl bg-[#DCE5CC]/70" />
+            <div className="h-64 animate-pulse rounded-2xl border border-[#E6E8E3] bg-white" />
+          </div>
+        ) : (
+          <ProfileForm user={currentUser} token={token} />
+        )}
+      </div>
+    </>
   );
 }

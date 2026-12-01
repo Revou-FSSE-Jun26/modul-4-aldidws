@@ -47,7 +47,7 @@ export function PageHeader({
   title,
   description,
   icon,
-  parent = { label: "Boards", href: "/" },
+  parent,
 }: PageHeaderProps = {}) {
   const router = useRouter();
   const [search, setSearch] = useState("");
@@ -160,27 +160,34 @@ export function PageHeader({
         } min-w-0 items-center gap-1.5 text-xs text-[#7C8178] sm:gap-2.5 sm:text-[11px]`}
       >
         <Grid2X2 size={14} className="shrink-0 text-[#24483D] sm:text-[#7C8178]" />
-        <span className="hidden shrink-0 sm:inline">Workspace</span>
-        <ChevronRight size={12} className="hidden shrink-0 sm:inline" />
-        <Link
-          href={parent.href}
-          className={`shrink-0 transition hover:opacity-75 ${
-            title ? "text-[#7C8178]" : "font-medium text-[#24483D]"
-          }`}
-        >
-          {parent.label}
-        </Link>
-        {title && (
+        {parent && (
           <>
-            <ChevronRight size={12} className="shrink-0" />
-            <span
-              title={description}
-              className="flex min-w-0 items-center gap-1.5 font-medium text-[#24483D]"
+            <Link
+              href={parent.href}
+              className="hidden shrink-0 transition hover:opacity-75 sm:inline text-[#7C8178]"
             >
-              {icon && <span className="shrink-0">{icon}</span>}
-              <span className="truncate">{title}</span>
-            </span>
+              {parent.label}
+            </Link>
+            <ChevronRight size={12} className="hidden shrink-0 sm:inline" />
           </>
+        )}
+        {title ? (
+          <span
+            title={description}
+            className="flex min-w-0 items-center gap-1.5 font-medium text-[#24483D]"
+          >
+            {icon && <span className="shrink-0">{icon}</span>}
+            <span className="truncate">{title}</span>
+          </span>
+        ) : (
+          parent && (
+            <Link
+              href={parent.href}
+              className="shrink-0 font-medium text-[#24483D] transition hover:opacity-75 sm:hidden"
+            >
+              {parent.label}
+            </Link>
+          )
         )}
       </div>
 

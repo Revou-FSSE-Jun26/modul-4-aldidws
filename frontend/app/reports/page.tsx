@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { PageHeader } from "@/components/shared/PageHeader";
 import {
   Layers,
   Square,
@@ -81,6 +82,11 @@ const DONE_COLUMN_NAMES = new Set([
   "archived",
 ]);
 
+function isDone(card: CardListItem): boolean {
+  const name = (card.column_name ?? "").trim().toLowerCase();
+  return DONE_COLUMN_NAMES.has(name);
+}
+
 function computeStats(
   boards: Board[],
   cards: CardListItem[],
@@ -88,26 +94,24 @@ function computeStats(
   now: Date,
 ): ReportStats {
   const totalCards = cards.length;
-  const doneCards = cards.filter((c) => {
-    const name = (c.column_name ?? "").trim().toLowerCase();
-    return DONE_COLUMN_NAMES.has(name);
-  }).length;
-  const openCards = totalCards - doneCards;
+  const open = cards.filter((c) => !isDone(c));
+  const doneCards = totalCards - open.length;
 
-  const overdue = cards.filter(
+  // Done cards never count as overdue, due soon, or high-priority open.
+  const overdue = open.filter(
     (c) => getDueState(c.due_date, now) === "overdue",
   ).length;
-  const soon = cards.filter(
+  const soon = open.filter(
     (c) => getDueState(c.due_date, now) === "soon",
   ).length;
-  const highPriority = cards.filter((c) => c.priority === "high").length;
+  const highPriority = open.filter((c) => c.priority === "high").length;
 
   return {
     totalBoards: boards.length,
     favoriteBoards: boards.filter((b) => b.is_favorite).length,
     totalCards,
     doneCards,
-    openCards,
+    openCards: open.length,
     overdueCards: overdue,
     dueSoonCards: soon,
     highPriorityCards: highPriority,
@@ -122,11 +126,14 @@ function formatSnapshotLabel(updatedAt: Date | null, now: Date): string {
   if (!updatedAt) return "Just now";
   const diffSec = Math.floor((now.getTime() - updatedAt.getTime()) / 1000);
   if (diffSec < 45) return "Just now";
-  const diffMin = Math.floor(diffSec / 60);
+  const diffMin = Math.max(1, Math.floor(diffSec / 60));
   if (diffMin < 60) return `${diffMin}m ago`;
   const diffHour = Math.floor(diffMin / 60);
   if (diffHour < 24) return `${diffHour}h ago`;
-  return updatedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  return updatedAt.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -177,13 +184,7 @@ function StatTile({
   );
 }
 
-function ProgressRing({
-  percent,
-  label,
-}: {
-  percent: number;
-  label: string;
-}) {
+function ProgressRing({ percent, label }: { percent: number; label: string }) {
   const clamped = Math.max(0, Math.min(100, percent));
   const radius = 32;
   const circumference = 2 * Math.PI * radius;
@@ -323,7 +324,8 @@ function ReportsContent({ token }: { token: string }) {
               Reports
             </h1>
             <p className="mt-1.5 text-[13px] text-[#3F5347]">
-              Track momentum, spot priorities, and see what needs your attention.
+              Track momentum, spot priorities, and see what needs your
+              attention.
             </p>
           </div>
         </section>
@@ -425,7 +427,9 @@ function ReportsContent({ token }: { token: string }) {
               ? "bg-[#FCECE9] text-[#B33B24]"
               : "bg-[#E9F3EC] text-[#2B6E4E]"
           }
-          valueClass={stats.overdueCards > 0 ? "text-[#B33B24]" : "text-[#162B22]"}
+          valueClass={
+            stats.overdueCards > 0 ? "text-[#B33B24]" : "text-[#162B22]"
+          }
           hint={
             stats.overdueCards > 0
               ? `${stats.dueSoonCards} due soon`
@@ -513,6 +517,9 @@ function ReportsContent({ token }: { token: string }) {
           <RefreshCw size={13} strokeWidth={1.75} aria-hidden="true" />
           <span>Refresh</span>
         </button>
+        <p className="text-xs text-[#7C8680]">
+          Updated {formatSnapshotLabel(updatedAt, now)}
+        </p>
       </div>
     </div>
   );
@@ -527,24 +534,27 @@ export default function ReportsPage() {
   const { token, isAuthLoading } = useRequireAuth();
 
   return (
-    <div className="flex min-h-full w-full flex-1 flex-col px-4 py-5 sm:px-6 lg:px-8">
-      {isAuthLoading || !token ? (
-        <div
-          className="flex flex-col items-center gap-3 rounded-2xl border border-[#E6E8E3] bg-white p-10"
-          aria-busy="true"
-          aria-label="Loading reports"
-        >
-          <Loader2
-            size={20}
-            strokeWidth={1.5}
-            aria-hidden="true"
-            className="animate-spin text-[#6E7A73]"
-          />
-          <p className="text-sm text-[#6E7A73]">Loading…</p>
-        </div>
-      ) : (
-        <ReportsContent token={token} />
-      )}
-    </div>
+    <>
+      <PageHeader parent={{ label: "Boards", href: "/" }} title="Reports" />
+      <div className="flex min-h-full w-full flex-1 flex-col px-4 py-5 sm:px-6 lg:px-8">
+        {isAuthLoading || !token ? (
+          <div
+            className="flex flex-col items-center gap-3 rounded-2xl border border-[#E6E8E3] bg-white p-10"
+            aria-busy="true"
+            aria-label="Loading reports"
+          >
+            <Loader2
+              size={20}
+              strokeWidth={1.5}
+              aria-hidden="true"
+              className="animate-spin text-[#6E7A73]"
+            />
+            <p className="text-sm text-[#6E7A73]">Loading…</p>
+          </div>
+        ) : (
+          <ReportsContent token={token} />
+        )}
+      </div>
+    </>
   );
 }

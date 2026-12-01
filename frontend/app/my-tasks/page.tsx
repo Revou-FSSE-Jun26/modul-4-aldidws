@@ -16,7 +16,7 @@ export default function MyTasksPage() {
   return (
     <div className="flex min-h-screen flex-1 flex-col bg-[#FAF9F6] text-[#1A2E26]">
       <PageHeader
-        parent={{ label: "Workspace", href: "/" }}
+        parent={{ label: "Boards", href: "/" }}
         title="My Tasks"
       />
       <main className="flex w-full flex-1 flex-col px-6 pt-5 pb-4">

@@ -1,6 +1,8 @@
 """Auth route handlers."""
 
-from flask import jsonify, make_response, request
+import os
+
+from flask import current_app, jsonify, make_response, request
 
 from app.blueprints.auth import auth_bp
 from app.blueprints.auth import service
@@ -12,29 +14,44 @@ _REFRESH_COOKIE_PATH = "/api/auth"
 _REFRESH_COOKIE_MAX_AGE = 7 * 24 * 3600  # 7 days
 
 
+def _cookie_flags() -> dict:
+    """Return cookie security flags based on the current environment.
+
+    Production (DEBUG=False): Secure=True, SameSite=None — required for
+    cross-origin Vercel→Railway with credentials.
+
+    Development (DEBUG=True): Secure=False, SameSite=Lax — required for
+    localhost HTTP where the browser refuses Secure cookies.
+    """
+    is_dev = current_app.config.get("DEBUG", False)
+    return {
+        "httponly": True,
+        "secure": not is_dev,
+        "samesite": "Lax" if is_dev else "None",
+    }
+
+
 def _set_refresh_cookie(response, raw_refresh_token: str) -> None:
     """Attach the HttpOnly refresh-token cookie to *response*."""
+    flags = _cookie_flags()
     response.set_cookie(
         _REFRESH_COOKIE_NAME,
         value=raw_refresh_token,
-        httponly=True,
-        secure=True,
-        samesite="None",  # required for cross-origin Vercel→Railway
         max_age=_REFRESH_COOKIE_MAX_AGE,
         path=_REFRESH_COOKIE_PATH,
+        **flags,
     )
 
 
 def _clear_refresh_cookie(response) -> None:
     """Clear the refresh-token cookie on *response*."""
+    flags = _cookie_flags()
     response.set_cookie(
         _REFRESH_COOKIE_NAME,
         value="",
-        httponly=True,
-        secure=True,
-        samesite="None",
         max_age=0,
         path=_REFRESH_COOKIE_PATH,
+        **flags,
     )
 
 
